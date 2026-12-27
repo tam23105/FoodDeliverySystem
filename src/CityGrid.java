@@ -83,18 +83,29 @@ public class CityGrid {
     }
 
     // Assign nearest available partner
+    
+    // Find and assign nearest available partner
     public synchronized DeliveryPartner assignNearestPartner(
-            int x, int y) {
+            int x, int y) throws NoPartnerAvailableException {
 
         DeliveryPartner partner =
             findNearestAvailablePartner(x, y);
 
-        if (partner != null && partner.assignToOrder()) {
+        if (partner == null) {
+            throw new NoPartnerAvailableException(
+                "No delivery partner is currently available!"
+            );
+        }
+
+        if (partner.assignToOrder()) {
             return partner;
         }
 
-        return null;
+        throw new NoPartnerAvailableException(
+            "Unable to assign a delivery partner!"
+        );
     }
+
 
     // Release partner
     public synchronized void releasePartner(DeliveryPartner partner) {
