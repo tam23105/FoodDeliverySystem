@@ -22,5 +22,27 @@ public class Order {
     public Restaurant getRestaurant() { return restaurant; }
     public double getFoodAmount() { return foodAmount; }
     public OrderStatus getStatus() { return status; }
-    public void setStatus(OrderStatus status) { this.status = status; }
+
+    // Moves the order one step forward
+    public synchronized boolean updateStatus(OrderStatus next) {
+        if (status == OrderStatus.CANCELLED
+                || status == OrderStatus.DELIVERED
+                || next == OrderStatus.CANCELLED
+                || next.ordinal() != status.ordinal() + 1) {
+            return false;
+        }
+        status = next;
+        return true;
+    }
+
+    // Allowed only before the food is picked up
+    public synchronized boolean cancel() {
+        if (status == OrderStatus.PICKED_UP
+                || status == OrderStatus.DELIVERED
+                || status == OrderStatus.CANCELLED) {
+            return false;
+        }
+        status = OrderStatus.CANCELLED;
+        return true;
+    }
 }
